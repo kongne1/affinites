@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Profils – {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1>Liste des profils</h1>
+
+    {% for profil in profils %}
+        {{ include('profil/carte.html.twig', {profil: profil}) }}
+        <p><a href="{{ path('profil_show', {id: profil.id}) }}">Voir</a></p>
+        <hr>
+    {% else %}
+        <p>Aucun profil.</p>
+    {% endfor %}
+{% endblock %}
