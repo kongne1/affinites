@@ -12,11 +12,16 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ProfilController extends AbstractController
 {
-    #[Route('/profils', name: 'profil_index', methods: ['GET'])]
-    public function index(ProfilRepository $repo): Response
+   #[Route('/profils', name: 'profil_index', methods: ['GET'])]
+    public function index(Request $request, ProfilRepository $repo): Response
     {
+        $ville  = trim((string) $request->query->get('ville', ''));
+        $pseudo = trim((string) $request->query->get('pseudo', ''));
+
         return $this->render('profil/index.html.twig', [
-            'profils' => $repo->findBy(['actif' => true], ['pseudo' => 'ASC']),
+            'profils' => $repo->rechercher($ville, $pseudo),
+            'ville'   => $ville,
+            'pseudo'  => $pseudo,
         ]);
     }
     
@@ -31,6 +36,151 @@ class ProfilController extends AbstractController
 
         return $this->render('profil/show.html.twig', [
             'profil' => $profil,
+        ]);
+    }
+
+    #[Route('/profils/nouveau', name: 'profil_nouveau', methods: ['GET', 'POST'])]
+    public function nouveau(Request $request, ProfilRepository $repo, EntityManagerInterface $em): Response
+    {
+        $valeurs = [];
+        $erreurs = [];
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('profil_nouveau', $request->request->get('_token'))) {
+                throw $this->createAccessDeniedException('Jeton CSRF invalide');
+            }
+
+            $valeurs = [
+                'pseudo'        => trim((string) $request->request->get('pseudo', '')),
+                'dateNaissance' => trim((string) $request->request->get('dateNaissance', '')),
+                'ville'         => trim((string) $request->request->get('ville', '')),
+                'description'   => trim((string) $request->request->get('description', '')),
+            ];
+
+            if ($valeurs['pseudo'] === '' || mb_strlen($valeurs['pseudo']) > 50) {
+                $erreurs[] = 'Le pseudo est obligatoire (50 caractères maximum).';
+            } elseif ($repo->findOneBy(['pseudo' => $valeurs['pseudo']])) {
+                $erreurs[] = 'Ce pseudo est déjà utilisé.';
+            }
+
+            if ($valeurs['ville'] === '' || mb_strlen($valeurs['ville']) > 100) {
+                $erreurs[] = 'La ville est obligatoire (100 caractères maximum).';
+            }
+
+            if ($valeurs['description'] === '') {
+                $erreurs[] = 'La présentation est obligatoire.';
+            }
+
+            $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $valeurs['dateNaissance']);
+            if (!$date || $date->format('Y-m-d') !== $valeurs['dateNaissance']) {
+                $erreurs[] = 'La date de naissance est invalide.';
+            } else {
+                $limite = (new \DateTimeImmutable('today'))->modify('-18 years');
+                if ($date > $limite) {
+                    $erreurs[] = 'Vous devez avoir au moins 18 ans.';
+                }
+            }
+
+            if (empty($erreurs)) {
+                $profil = new Profil();
+                $profil->setPseudo($valeurs['pseudo']);
+                $profil->setDateNaissance($date);
+                $profil->setVille($valeurs['ville']);
+                $profil->setDescription($valeurs['description']);
+
+                $em->persist($profil);
+                $em->flush();
+
+                $this->addFlash('success', 'Profil créé avec succès.');
+                return $this->redirectToRoute('profil_show', ['id' => $profil->getId()]);
+            }
+        }
+
+        return $this->render('profil/formulaire.html.twig', [
+            'titre'      => 'Nouveau profil',
+            'valeurs'    => $valeurs,
+            'erreurs'    => $erreurs,
+            'action'     => 'profil_nouveau',
+            'parametres' => [],
+            'token_id'   => 'profil_nouveau',
+        ]);
+    }
+
+    #[Route('/profils/{id<\d+>}/modifier', name: 'profil_modifier', methods: ['GET', 'POST'])]
+    public function modifier(int $id, Request $request, ProfilRepository $repo, EntityManagerInterface $em): Response
+    {
+        $profil = $repo->find($id);
+        if (!$profil) {
+            throw $this->createNotFoundException('Profil introuvable');
+        }
+
+        $erreurs = [];
+        $valeurs = [
+            'pseudo'        => $profil->getPseudo(),
+            'dateNaissance' => $profil->getDateNaissance()?->format('Y-m-d') ?? '',
+            'ville'         => $profil->getVille(),
+            'description'   => $profil->getDescription(),
+        ];
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('profil_modifier_' . $id, $request->request->get('_token'))) {
+                throw $this->createAccessDeniedException('Jeton CSRF invalide');
+            }
+
+            $valeurs = [
+                'pseudo'        => trim((string) $request->request->get('pseudo', '')),
+                'dateNaissance' => trim((string) $request->request->get('dateNaissance', '')),
+                'ville'         => trim((string) $request->request->get('ville', '')),
+                'description'   => trim((string) $request->request->get('description', '')),
+            ];
+
+            if ($valeurs['pseudo'] === '' || mb_strlen($valeurs['pseudo']) > 50) {
+                $erreurs[] = 'Le pseudo est obligatoire (50 caractères maximum).';
+            } else {
+                $existant = $repo->findOneBy(['pseudo' => $valeurs['pseudo']]);
+                if ($existant && $existant->getId() !== $profil->getId()) {
+                    $erreurs[] = 'Ce pseudo est déjà utilisé.';
+                }
+            }
+
+            if ($valeurs['ville'] === '' || mb_strlen($valeurs['ville']) > 100) {
+                $erreurs[] = 'La ville est obligatoire (100 caractères maximum).';
+            }
+
+            if ($valeurs['description'] === '') {
+                $erreurs[] = 'La présentation est obligatoire.';
+            }
+
+            $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $valeurs['dateNaissance']);
+            if (!$date || $date->format('Y-m-d') !== $valeurs['dateNaissance']) {
+                $erreurs[] = 'La date de naissance est invalide.';
+            } else {
+                $limite = (new \DateTimeImmutable('today'))->modify('-18 years');
+                if ($date > $limite) {
+                    $erreurs[] = 'Vous devez avoir au moins 18 ans.';
+                }
+            }
+
+            if (empty($erreurs)) {
+                $profil->setPseudo($valeurs['pseudo']);
+                $profil->setDateNaissance($date);
+                $profil->setVille($valeurs['ville']);
+                $profil->setDescription($valeurs['description']);
+
+                $em->flush();
+
+                $this->addFlash('success', 'Profil modifié avec succès.');
+                return $this->redirectToRoute('profil_show', ['id' => $profil->getId()]);
+            }
+        }
+
+        return $this->render('profil/formulaire.html.twig', [
+            'titre'      => 'Modifier le profil',
+            'valeurs'    => $valeurs,
+            'erreurs'    => $erreurs,
+            'action'     => 'profil_modifier',
+            'parametres' => ['id' => $id],
+            'token_id'   => 'profil_modifier_' . $id,
         ]);
     }
 }
