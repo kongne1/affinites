@@ -23,11 +23,17 @@ class ChargerProfilsCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $donnees = [
-            ["Lune29", "1998-05-12", "Brest", "Cinéma et randonnée."],
-            ["Pixel35", "1995-11-03", "Rennes", "Jeux et cuisine."],
-            ["Maree29", "2000-02-18", "Brest", "Musique et voile."],
-            ["Escapade", "1993-08-21", "Quimper", "Voyages et lecture."],
-        ];
+        ['Lune29',   '1998-05-12', 'Brest',   'Cinéma et randonnée.'],
+        ['Pixel35',  '1995-11-03', 'Rennes',  'Jeux et cuisine.'],
+        ['Maree29',  '2000-02-18', 'Brest',   'Musique et voile.'],
+        ['Escapade', '1993-08-21', 'Quimper', 'Voyages et lecture.'],
+        ['Brume29',  '2003-04-09', 'Brest',   'Photographie côtière et café.'],
+        ['Galette35','1991-12-14', 'Rennes',  'Concert rock et vélo.'],
+        ['Korrigan', '1988-07-30', 'Quimper', 'Théâtre, poterie et balades.'],
+        ['Phare29',  '1997-09-25', 'Brest',   'Natation et roman policier.'],
+        ['Vilaine35','2001-01-17', 'Rennes',  'Escalade et cuisine asiatique.'],
+        ['Odet29',   '1996-06-05', 'Quimper', 'Aviron, jazz et séries.'],
+    ];
 
         $repo = $this->em->getRepository(Profil::class);
 
