@@ -1,5 +1,7 @@
 <article>
     <h2>{{ profil.pseudo }} ({{ profil.age }} ans)</h2>
     <p>Ville : {{ profil.ville }}</p>
-    <p>{{ profil.description }}</p>
+    <p>
+    {{ profil.description|slice(0, 80) }}{% if profil.description|length > 80 %}…{% endif %}
+    </p>
 </article>

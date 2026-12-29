@@ -6,6 +6,19 @@
     {{ include('profil/carte.html.twig', {profil: profil}) }}
 
     <p>Inscrit le : {{ profil.dateInscription|date('d/m/Y') }}</p>
+    {% if app.session.get('profil_id') and app.session.get('profil_id') != profil.id %}
+        {% if match %}
+            <p><strong>♥ C'est un match !</strong></p>
+        {% elseif envoye %}
+            <p><em>Vous lui avez envoyé un cœur.</em></p>
+        {% elseif recu %}
+            <p><em>Ce profil vous a envoyé un cœur !</em></p>
+        {% endif %}
+
+        {% if not envoye %}
+            {{ include('profil/bouton_coeur.html.twig', {profil: profil}) }}
+        {% endif %}
+    {% endif %}
 
     <p>
         <a href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a> 

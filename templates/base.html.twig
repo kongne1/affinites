@@ -4,15 +4,32 @@
     <meta charset="UTF-8">
     <title>{% block title %}Affinités{% endblock %}</title>
     {% block stylesheets %}
+        <link rel="stylesheet" href="{{ asset('css/style.css') }}">
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     {% endblock %}
 </head>
 <body>
     <header>
+        {% set route = app.request.attributes.get('_route') %}
         <nav>
-            <a href="{{ path('app_accueil') }}"><strong>Affinités</strong></a>
-            <a href="{{ path('app_accueil') }}">Accueil</a> |
-            <a href="{{ path('profil_index') }}">Profils</a>
+            <a href="{{ path('app_accueil') }}"><strong>Affinités</strong></a> |
+            <a href="{{ path('app_accueil') }}" class="{{ route == 'app_accueil' ? 'actif' : '' }}">Accueil</a> |
+            <a href="{{ path('profil_index') }}" class="{{ route == 'profil_index' ? 'actif' : '' }}">Profils</a> |
+            <a href="{{ path('profil_decouvrir') }}" class="{{ route == 'profil_decouvrir' ? 'actif' : '' }}">Découvrir</a> |
+            <a href="{{ path('stats_index') }}" class="{{ route == 'stats_index' ? 'actif' : '' }}">Statistiques</a>
+            {% if app.session.get('profil_id') %}
+                | <a href="{{ path('coeur_mes_coeurs') }}" class="{{ route == 'coeur_mes_coeurs' ? 'actif' : '' }}">Mes cœurs</a>
+            {% endif %}
+            |
+            {% if app.session.get('profil_pseudo') %}
+                Connecté·e : <strong>{{ app.session.get('profil_pseudo') }}</strong>
+                <form method="post" action="{{ path('demo_deconnexion') }}" style="display:inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token('demo_deconnexion') }}">
+                    <button type="submit">Changer de profil</button>
+                </form>
+            {% else %}
+                <a href="{{ path('demo_connexion') }}" class="{{ route == 'demo_connexion' ? 'actif' : '' }}">Choisir un profil</a>
+            {% endif %}
         </nav>
     </header>
 

@@ -1,0 +1,10 @@
+body { font-family: sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; line-height: 1.5; }
+nav { background: #f4f4f4; padding: 10px 15px; border-radius: 6px; margin-bottom: 20px; }
+nav a { text-decoration: none; color: #333; margin: 0 4px; }
+nav a.actif { font-weight: bold; color: #c0392b; text-decoration: underline; }
+.carte { border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
+.flash-success { background: #d4edda; color: #155724; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+.erreur { color: #c0392b; font-weight: bold; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+th { background: #f4f4f4; }
